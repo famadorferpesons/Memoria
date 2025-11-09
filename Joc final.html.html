@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LA MEMÒRIA DELS CARAGOLS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Patrick Hand', cursive;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e1f5fe 100%);
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        h1 {
+            color: #ff6b6b;
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 0 #ffd166;
+            letter-spacing: 1px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 900px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .screen {
+            width: 100%;
+            background-color: white;
+            border-radius: 25px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        .btn {
+            background-color: #4ecdc4;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 15px 30px;
+            font-size: 1.4rem;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s;
+            box-shadow: 0 5px 0 #2a9d8f;
+            letter-spacing: 1px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 0 #2a9d8f;
+        }
+        
+        .btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 #2a9d8f;
+        }
+        
+        .btn-secondary {
+            background-color: #ffd166;
+            box-shadow: 0 5px 0 #f4a261;
+        }
+        
+        .btn-secondary:hover {
+            box-shadow: 0 8px 0 #f4a261;
+        }
+        
+        .btn-secondary:active {
+            box-shadow: 0 3px 0 #f4a261;
+        }
+        
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        .card {
+            width: 100%;
+            aspect-ratio: 1;
+            background-color: #8B4513;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            cursor: pointer;
+            transition: transform 0.5s, background-color 0.3s;
+            transform-style: preserve-3d;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+            position: relative;
+        }
+        
+        .card.flipped {
+            transform: rotateY(180deg);
+            background-color: white;
+        }
+        
+        .card.matched {
+            background-color: #ffd166;
+        }
+        
+        .card-content {
+            backface-visibility: hidden;
+            transform: rotateY(180deg);
+            font-size: 3.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            background: linear-gradient(135deg, #8B4513 0%, #A0522D 100%);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.2);
+        }
+        
+        .current-player {
+            text-align: center;
+            font-size: 1.8rem;
+            margin: 15px 0;
+            color: #ff6b6b;
+            font-weight: bold;
+            padding: 12px 20px;
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            letter-spacing: 1px;
+        }
+        
+        .game-title {
+            text-align: center;
+            font-size: 2.2rem;
+            margin: 15px 0;
+            color: #4ecdc4;
+            font-weight: bold;
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.1);
+            letter-spacing: 1px;
+        }
+        
+        .game-instructions {
+            text-align: center;
+            margin: 15px 0;
+            font-size: 1.4rem;
+            color: #555;
+            letter-spacing: 0.5px;
+        }
+        
+        .score-display {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin: 25px 0;
+            font-size: 1.6rem;
+            flex-wrap: wrap;
+        }
+        
+        .player-score {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 8px;
+            min-width: 140px;
+            padding: 10px;
+            border-radius: 15px;
+            background-color: #f8f9fa;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .player-name {
+            font-weight: bold;
+            font-size: 1.4rem;
+        }
+        
+        .kahoot-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            display: none;
+        }
+        
+        .kahoot-content {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            padding: 40px;
+            border-radius: 25px;
+            text-align: center;
+            max-width: 600px;
+            width: 90%;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        }
+        
+        .kahoot-position {
+            font-size: 5rem;
+            font-weight: bold;
+            color: #ff6b6b;
+            margin: 25px 0;
+            text-shadow: 3px 3px 0 rgba(0,0,0,0.2);
+        }
+        
+        .kahoot-player {
+            font-size: 2.5rem;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+        
+        .kahoot-score {
+            font-size: 2rem;
+            color: #4ecdc4;
+            font-weight: bold;
+        }
+        
+        .config-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .player-count-selector {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .player-count-selector label {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4ecdc4;
+            letter-spacing: 1px;
+        }
+        
+        .player-count-selector select {
+            padding: 12px 20px;
+            border-radius: 15px;
+            border: 3px solid #4ecdc4;
+            font-size: 1.3rem;
+            background-color: white;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            text-transform: uppercase;
+        }
+        
+        .players-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .player-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .player-label {
+            min-width: 120px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+        
+        .player-name-input {
+            flex: 1;
+            padding: 12px;
+            border-radius: 12px;
+            border: 3px solid #4ecdc4;
+            font-size: 1.3rem;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+            text-transform: uppercase;
+        }
+        
+        .color-dropdown {
+            padding: 10px;
+            border-radius: 10px;
+            border: 2px solid #4ecdc4;
+            font-size: 1.1rem;
+            background-color: white;
+            cursor: pointer;
+            min-width: 150px;
+            text-transform: uppercase;
+        }
+        
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        .option {
+            background-color: #ffd166;
+            padding: 18px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 1.4rem;
+            text-align: center;
+            flex: 1;
+            min-width: 120px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 0 #f4a261;
+        }
+        
+        .option:hover {
+            transform: scale(1.05);
+            background-color: #f4a261;
+        }
+        
+        .image-container {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        
+        .landscape-image {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(135deg, #87CEEB 0%, #90EE90 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            text-align: center;
+            padding: 20px;
+            position: relative;
+        }
+        
+        .landscape-element {
+            position: absolute;
+            font-size: 2rem;
+        }
+        
+        .timer {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: #ff6b6b;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 25px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+        }
+        
+        .dots-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            height: 100%;
+            padding: 10px;
+        }
+        
+        .dot-row {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+        
+        .dot {
+            width: 25px;
+            height: 25px;
+            background-color: #ff6b6b;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .dot.special {
+            background-color: #4ecdc4;
+        }
+        
+        .final-ranking {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .podium {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 20px;
+            margin: 30px 0;
+            height: 200px;
+        }
+        
+        .podium-place {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 120px;
+        }
+        
+        .podium-stand {
+            width: 100%;
+            border-radius: 10px 10px 0 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        
+        .podium-name {
+            margin-top: 10px;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+        
+        .first-place {
+            height: 160px;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+        }
+        
+        .second-place {
+            height: 120px;
+            background: linear-gradient(135deg, #C0C0C0 0%, #A0A0A0 100%);
+        }
+        
+        .third-place {
+            height: 100px;
+            background: linear-gradient(135deg, #CD7F32 0%, #A56C2C 100%);
+        }
+        
+        .ranking-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        .ranking-table th, .ranking-table td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 2px solid #ddd;
+        }
+        
+        .ranking-table th {
+            background-color: #4ecdc4;
+            color: white;
+            font-size: 1.3rem;
+        }
+        
+        .ranking-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        @media (max-width: 600px) {
+            .game-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .player-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .player-label {
+                min-width: auto;
+            }
+            
+            .podium {
+                flex-direction: column;
+                align-items: center;
+                height: auto;
+            }
+            
+            .podium-place {
+                width: 80%;
+                margin-bottom: 20px;
+            }
+            
+            .dot {
+                width: 20px;
+                height: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>LA MEMÒRIA DELS CARAGOLS</h1>
+    
+    <div class="container">
+        <!-- Pantalla de configuración de jugadores -->
+        <div id="config-screen" class="screen active">
+            <div class="game-title">CONFIGURACIÓ DELS JUGADORS</div>
+            
+            <div class="config-container">
+                <div class="player-count-selector">
+                    <label for="player-count">QUANTS JUGADORS?</label>
+                    <select id="player-count">
+                        <option value="1">1 JUGADOR</option>
+                        <option value="2">2 JUGADORS</option>
+                        <option value="3">3 JUGADORS</option>
+                        <option value="4">4 JUGADORS</option>
+                        <option value="5">5 JUGADORS</option>
+                        <option value="6">6 JUGADORS</option>
+                        <option value="7">7 JUGADORS</option>
+                        <option value="8">8 JUGADORS</option>
+                    </select>
+                </div>
+                
+                <div id="players-list" class="players-list">
+                    <!-- Los jugadores se generarán dinámicamente aquí -->
+                </div>
+                
+                <button id="start-game" class="btn">COMENÇAR EL JOC</button>
+            </div>
+        </div>
+        
+        <!-- Pantalla de juego -->
+        <div id="game-screen" class="screen">
+            <div class="game-title" id="current-game-title">JOC 1: MEMORY CLÀSSIC</div>
+            <div class="current-player" id="current-player">LI TOCA A JUGADOR 1</div>
+            <div class="score-display" id="score-display">
+                <!-- Las puntuaciones se generarán dinámicamente aquí -->
+            </div>
+            <div id="game-container"></div>
+            <div id="timer" class="timer" style="display: none;">30</div>
+        </div>
+        
+        <!-- Animación tipo Kahoot -->
+        <div id="kahoot-animation" class="kahoot-animation">
+            <div class="kahoot-content">
+                <div class="game-title">CLASSIFICACIÓ</div>
+                <div id="kahoot-positions">
+                    <!-- Se llenará dinámicamente -->
+                </div>
+                <button id="continue-btn" class="btn">CONTINUAR</button>
+            </div>
+        </div>
+        
+        <!-- Pantalla final con podio -->
+        <div id="final-screen" class="screen">
+            <div class="game-title">CLASSIFICACIÓ FINAL</div>
+            <div id="final-podium" class="final-ranking">
+                <!-- Se llenará dinámicamente -->
+            </div>
+            <div id="historical-ranking" class="final-ranking">
+                <h2>RANKING HISTÒRIC</h2>
+                <table class="ranking-table" id="ranking-table">
+                    <thead>
+                        <tr>
+                            <th>POSICIÓ</th>
+                            <th>NOM</th>
+                            <th>PUNTS</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ranking-body">
+                        <!-- Se llenará dinámicamente -->
+                    </tbody>
+                </table>
+            </div>
+            <button id="play-again" class="btn">TORNAR A JUGAR</button>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let currentGame = 1;
+        let currentPlayer = 0;
+        let players = [];
+        let gameActive = false;
+        let timerInterval = null;
+        let currentQuestion = 0;
+        let totalQuestions = 10;
+        let flippedCards = [];
+        let canFlip = true;
+        let timerDisplay = document.getElementById('timer');
+        let historicalRanking = JSON.parse(localStorage.getItem('caragolsRanking')) || [];
+        
+        // Elementos DOM
+        const configScreen = document.getElementById('config-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const finalScreen = document.getElementById('final-screen');
+        const gameContainer = document.getElementById('game-container');
+        const currentGameTitle = document.getElementById('current-game-title');
+        const currentPlayerDisplay = document.getElementById('current-player');
+        const scoreDisplay = document.getElementById('score-display');
+        const kahootAnimation = document.getElementById('kahoot-animation');
+        const kahootPositions = document.getElementById('kahoot-positions');
+        const finalPodium = document.getElementById('final-podium');
+        const rankingBody = document.getElementById('ranking-body');
+        const playerCountSelect = document.getElementById('player-count');
+        const playersList = document.getElementById('players-list');
+        
+        // Colores disponibles para los jugadores (excluyendo el marrón de las cartas)
+        const availableColors = [
+            {name: 'VERMELL', value: '#ff6b6b'},
+            {name: 'BLAU', value: '#4ecdc4'},
+            {name: 'GROC', value: '#ffd166'},
+            {name: 'LILA', value: '#6a0572'},
+            {name: 'BLAU FOSC', value: '#118ab2'},
+            {name: 'VERD', value: '#06d6a0'},
+            {name: 'ROSA', value: '#ef476f'},
+            {name: 'NEGRE', value: '#073b4c'}
+        ];
+        
+        // Botones
+        document.getElementById('start-game').addEventListener('click', startGameSequence);
+        document.getElementById('continue-btn').addEventListener('click', () => {
+            kahootAnimation.style.display = 'none';
+            if (currentGame < 7) {
+                currentGame++;
+                startGame(currentGame);
+            } else {
+                showFinalRanking();
+            }
+        });
+        document.getElementById('play-again').addEventListener('click', () => {
+            finalScreen.classList.remove('active');
+            configScreen.classList.add('active');
+        });
+        
+        // Configuración de jugadores
+        playerCountSelect.addEventListener('change', function() {
+            const playerCount = parseInt(this.value);
+            generatePlayerInputs(playerCount);
+        });
+        
+        // Generar inputs para los jugadores
+        function generatePlayerInputs(count) {
+            playersList.innerHTML = '';
+            
+            for (let i = 0; i < count; i++) {
+                const playerRow = document.createElement('div');
+                playerRow.className = 'player-row';
+                
+                playerRow.innerHTML = `
+                    <div class="player-label">JUGADOR ${i+1}</div>
+                    <input type="text" class="player-name-input" id="player${i+1}-name" value="JUGADOR ${i+1}" maxlength="10">
+                    <select class="color-dropdown" id="player${i+1}-color">
+                        ${availableColors.map((color, index) => `
+                            <option value="${color.value}" ${index === i ? 'selected' : ''}>
+                                ${color.name}
+                            </option>
+                        `).join('')}
+                    </select>
+                `;
+                
+                playersList.appendChild(playerRow);
+            }
+        }
+        
+        // Inicializar con 1 jugador
+        generatePlayerInputs(1);
+        
+        // Funciones del juego
+        function startGameSequence() {
+            // Recopilar información de los jugadores
+            const playerCount = parseInt(playerCountSelect.value);
+            players = [];
+            
+            for (let i = 0; i < playerCount; i++) {
+                const nameInput = document.getElementById(`player${i+1}-name`);
+                const name = nameInput ? nameInput.value.toUpperCase() : `JUGADOR ${i+1}`;
+                const colorSelect = document.getElementById(`player${i+1}-color`);
+                const color = colorSelect ? colorSelect.value : availableColors[i].value;
+                
+                players.push({
+                    name: name,
+                    color: color,
+                    score: 0
+                });
+            }
+            
+            // Actualizar pantalla de juego
+            updateScoreDisplay();
+            
+            configScreen.classList.remove('active');
+            gameScreen.classList.add('active');
+            
+            currentGame = 1;
+            currentPlayer = 0;
+            startGame(currentGame);
+        }
+        
+        function startGame(gameNumber) {
+            updateCurrentPlayer();
+            
+            switch(gameNumber) {
+                case 1:
+                    startMemoryGame();
+                    break;
+                case 2:
+                    startNumberMemory();
+                    break;
+                case 3:
+                    startColorMemory();
+                    break;
+                case 4:
+                    startLandscapeMemory();
+                    break;
+                case 5:
+                    startBallMemory();
+                    break;
+                case 6:
+                    startVowelMemory();
+                    break;
+                case 7:
+                    startConsonantMemory();
+                    break;
+            }
+        }
+        
+        function startMemoryGame() {
+            currentGameTitle.textContent = "JOC 1: MEMORY CLÀSSIC";
+            gameContainer.innerHTML = '';
+            
+            // Usamos animales de Mallorca
+            const animals = ['🐌', '🐢', '🦋', '🦎', '🐝', '🐜', '🦗', '🕷️'];
+            const cards = [];
+            
+            // Crear parejas con ID único para cada animal
+            animals.forEach((animal, index) => {
+                cards.push({
+                    type: 'animal',
+                    value: animal,
+                    matchId: index
+                });
+                cards.push({
+                    type: 'animal',
+                    value: animal,
+                    matchId: index
+                });
+            });
+            
+            shuffleArray(cards);
+            
+            const gameGrid = document.createElement('div');
+            gameGrid.className = 'game-grid';
+            
+            cards.forEach((cardData, index) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.dataset.type = cardData.type;
+                card.dataset.value = cardData.value;
+                card.dataset.matchId = cardData.matchId;
+                card.dataset.index = index;
+                
+                const cardBack = document.createElement('div');
+                cardBack.className = 'card-back';
+                cardBack.textContent = '?';
+                
+                const cardContent = document.createElement('div');
+                cardContent.className = 'card-content';
+                cardContent.textContent = cardData.value;
+                
+                card.appendChild(cardBack);
+                card.appendChild(cardContent);
+                
+                card.addEventListener('click', () => flipCard(card));
+                gameGrid.appendChild(card);
+            });
+            
+            gameContainer.appendChild(gameGrid);
+            gameActive = true;
+            canFlip = true;
+            flippedCards = [];
+        }
+        
+        function startNumberMemory() {
+            currentGameTitle.textContent = "JOC 2: MEMORY DE NOMBRES";
+            gameContainer.innerHTML = '';
+            
+            const numbers = [1, 2, 3, 4, 5, 6, 7, 8];
+            const cards = [];
+            
+            for (let i = 0; i < numbers.length; i++) {
+                // Crear parejas: número + representación visual
+                cards.push({
+                    type: 'number',
+                    value: numbers[i],
+                    matchId: i
+                });
+                cards.push({
+                    type: 'dots',
+                    value: numbers[i],
+                    matchId: i
+                });
+            }
+            
+            shuffleArray(cards);
+            
+            const gameGrid = document.createElement('div');
+            gameGrid.className = 'game-grid';
+            
+            cards.forEach((cardData, index) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.dataset.type = cardData.type;
+                card.dataset.value = cardData.value;
+                card.dataset.matchId = cardData.matchId;
+                card.dataset.index = index;
+                
+                const cardBack = document.createElement('div');
+                cardBack.className = 'card-back';
+                cardBack.textContent = '?';
+                
+                const cardContent = document.createElement('div');
+                cardContent.className = 'card-content';
+                
+                if (cardData.type === 'number') {
+                    cardContent.textContent = cardData.value;
+                    cardContent.style.fontSize = '4rem';
+                    cardContent.style.fontWeight = 'bold';
+                } else {
+                    // Crear representación visual con bolitas organizadas
+                    const dotsContainer = document.createElement('div');
+                    dotsContainer.className = 'dots-container';
+                    
+                    const num = cardData.value;
+                    
+                    if (num === 1) {
+                        dotsContainer.appendChild(createDotRow(1, true));
+                    } else if (num === 2) {
+                        dotsContainer.appendChild(createDotRow(1));
+                        dotsContainer.appendChild(createDotRow(1));
+                    } else if (num === 3) {
+                        dotsContainer.appendChild(createDotRow(1));
+                        dotsContainer.appendChild(createDotRow(1, true));
+                        dotsContainer.appendChild(createDotRow(1));
+                    } else if (num === 4) {
+                        dotsContainer.appendChild(createDotRow(2));
+                        dotsContainer.appendChild(createDotRow(2));
+                    } else if (num === 5) {
+                        dotsContainer.appendChild(createDotRow(2));
+                        dotsContainer.appendChild(createDotRow(1, true));
+                        dotsContainer.appendChild(createDotRow(2));
+                    } else if (num === 6) {
+                        dotsContainer.appendChild(createDotRow(3));
+                        dotsContainer.appendChild(createDotRow(3));
+                    } else if (num === 7) {
+                        dotsContainer.appendChild(createDotRow(3));
+                        dotsContainer.appendChild(createDotRow(1, true));
+                        dotsContainer.appendChild(createDotRow(3));
+                    } else if (num === 8) {
+                        dotsContainer.appendChild(createDotRow(4));
+                        dotsContainer.appendChild(createDotRow(4));
+                    }
+                    
+                    cardContent.appendChild(dotsContainer);
+                }
+                
+                card.appendChild(cardBack);
+                card.appendChild(cardContent);
+                
+                card.addEventListener('click', () => flipCard(card));
+                gameGrid.appendChild(card);
+            });
+            
+            gameContainer.appendChild(gameGrid);
+            gameActive = true;
+            canFlip = true;
+            flippedCards = [];
+        }
+        
+        function createDotRow(count, hasSpecial = false) {
+            const row = document.createElement('div');
+            row.className = 'dot-row';
+            
+            for (let i = 0; i < count; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'dot';
+                if (hasSpecial) {
+                    dot.classList.add('special');
+                }
+                row.appendChild(dot);
+            }
+            
+            return row;
+        }
+        
+        function startColorMemory() {
+            currentGameTitle.textContent = "JOC 3: MEMORY DE COLORS";
+            gameContainer.innerHTML = '';
+            
+            const colors = ['#FF6B6B', '#4ECDC4', '#FFD166', '#6A0572', '#118AB2', '#06D6A0', '#EF476F', '#073B4C'];
+            const colorNames = ['VERMELL', 'BLAU', 'GROC', 'LILA', 'BLAU FOSC', 'VERD', 'ROSA', 'NEGRE'];
+            const cards = [];
+            
+            for (let i = 0; i < colors.length; i++) {
+                cards.push({
+                    type: 'color',
+                    value: colors[i],
+                    matchId: i
+                });
+                cards.push({
+                    type: 'name',
+                    value: colorNames[i],
+                    matchId: i
+                });
+            }
+            
+            shuffleArray(cards);
+            
+            const gameGrid = document.createElement('div');
+            gameGrid.className = 'game-grid';
+            
+            cards.forEach((cardData, index) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.dataset.type = cardData.type;
+                card.dataset.value = cardData.value;
+                card.dataset.matchId = cardData.matchId;
+                card.dataset.index = index;
+                
+                const cardBack = document.createElement('div');
+                cardBack.className = 'card-back';
+                cardBack.textContent = '?';
+                
+                const cardContent = document.createElement('div');
+                cardContent.className = 'card-content';
+                
+                if (cardData.type === 'color') {
+                    cardContent.style.backgroundColor = cardData.value;
+                    cardContent.style.width = '100%';
+                    cardContent.style.height = '100%';
+                    cardContent.style.borderRadius = '15px';
+                } else {
+                    cardContent.textContent = cardData.value;
+                    cardContent.style.fontSize = '1.5rem';
+                    cardContent.style.fontWeight = 'bold';
+                }
+                
+                card.appendChild(cardBack);
+                card.appendChild(cardContent);
+                
+                card.addEventListener('click', () => flipCard(card));
+                gameGrid.appendChild(card);
+            });
+            
+            gameContainer.appendChild(gameGrid);
+            gameActive = true;
+            canFlip = true;
+            flippedCards = [];
+        }
+        
+        function startLandscapeMemory() {
+            currentGameTitle.textContent = "JOC 4: MEMORY DE PAISATGES";
+            gameContainer.innerHTML = '';
+            
+            const instructions = document.createElement('div');
+            instructions.className = 'game-instructions';
+            instructions.textContent = 'MIRA ATENTAMENT LA IMATGE DURANT 30 SEGONS';
+            
+            const imageContainer = document.createElement('div');
+            imageContainer.className = 'image-container';
+            
+            // Crear imagen del paisaje con elementos repetidos
+            const landscapeImg = document.createElement('div');
+            landscapeImg.className = 'landscape-image';
+            
+            // Añadir elementos al paisaje
+            const elements = [
+                {emoji: '🏠', count: 3, positions: [[20, 20], [60, 30], [80, 25]]},
+                {emoji: '🚗', count: 4, positions: [[10, 60], [40, 70], [70, 65], [90, 75]]},
+                {emoji: '🐷', count: 4, positions: [[15, 40], [35, 45], [65, 35], [85, 50]]},
+                {emoji: '🌳', count: 5, positions: [[5, 15], [25, 10], [50, 5], [75, 8], [95, 12]]},
+                {emoji: '🐦', count: 3, positions: [[30, 20], [55, 25], [85, 18]]},
+                {emoji: '👨‍🌾', count: 2, positions: [[40, 50], [70, 55]]}
+            ];
+            
+            elements.forEach(element => {
+                for (let i = 0; i < element.count; i++) {
+                    const pos = element.positions[i];
+                    const elem = document.createElement('div');
+                    elem.className = 'landscape-element';
+                    elem.textContent = element.emoji;
+                    elem.style.left = `${pos[0]}%`;
+                    elem.style.top = `${pos[1]}%`;
+                    landscapeImg.appendChild(elem);
+                }
+            });
+            
+            imageContainer.appendChild(landscapeImg);
+            
+            gameContainer.appendChild(instructions);
+            gameContainer.appendChild(imageContainer);
+            
+            // Mostrar temporizador
+            timerDisplay.style.display = 'block';
+            let timeLeft = 30;
+            timerDisplay.textContent = timeLeft;
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerDisplay.textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timerDisplay.style.display = 'none';
+                    showLandscapeQuestion();
+                }
+            }, 1000);
+        }
+        
+        function showLandscapeQuestion() {
+            currentQuestion++;
+            
+            if (currentQuestion > totalQuestions) {
+                showKahootAnimation();
+                return;
+            }
+            
+            // Preguntas sobre la imagen del paisaje
+            const questions = [
+                {
+                    question: "QUANTES CASES HI HAVIA?",
+                    options: ["2", "3", "4"],
+                    correct: 1
+                },
+                {
+                    question: "QUANTS COTXES HI HAVIA?",
+                    options: ["3", "4", "5"],
+                    correct: 1
+                },
+                {
+                    question: "QUANTS PORCS HI HAVIA?",
+                    options: ["3", "4", "5"],
+                    correct: 1
+                },
+                {
+                    question: "QUANTS ARBRES HI HAVIA?",
+                    options: ["4", "5", "6"],
+                    correct: 1
+                },
+                {
+                    question: "QUANTS OCELLS HI HAVIA?",
+                    options: ["2", "3", "4"],
+                    correct: 1
+                },
+                {
+                    question: "QUANTS PAGESOS HI HAVIA?",
+                    options: ["1", "2", "3"],
+                    correct: 1
+                },
+                {
+                    question: "QUIN ELEMENT NO APAREIXIA?",
+                    options: ["CASA", "COTXE", "VAQUA"],
+                    correct: 2
+                },
+                {
+                    question: "QUANTS ELEMENTS VERDS HI HAVIA?",
+                    options: ["4", "5", "6"],
+                    correct: 1
+                },
+                {
+                    question: "QUANTS ANIMALS EN TOTAL?",
+                    options: ["6", "7", "8"],
+                    correct: 2
+                },
+                {
+                    question: "QUANTS OBJECTES ROIGS?",
+                    options: ["2", "3", "4"],
+                    correct: 1
+                }
+            ];
+            
+            const q = questions[currentQuestion - 1];
+            
+            gameContainer.innerHTML = '';
+            
+            const questionElement = document.createElement('div');
+            questionElement.className = 'question';
+            questionElement.textContent = q.question;
+            
+            const optionsContainer = document.createElement('div');
+            optionsContainer.className = 'options';
+            
+            q.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.textContent = option;
+                optionElement.addEventListener('click', () => checkLandscapeAnswer(index === q.correct));
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            gameContainer.appendChild(questionElement);
+            gameContainer.appendChild(optionsContainer);
+        }
+        
+        function checkLandscapeAnswer(isCorrect) {
+            if (isCorrect) {
+                players[currentPlayer].score++;
+                updateScoreDisplay();
+            }
+            
+            // Cambiar jugador
+            nextPlayer();
+            
+            // Mostrar imagen de confirmación
+            gameContainer.innerHTML = '';
+            
+            const resultMessage = document.createElement('div');
+            resultMessage.className = 'question';
+            resultMessage.textContent = isCorrect ? 'RESPOSTA CORRECTA!' : 'RESPOSTA INCORRECTA!';
+            resultMessage.style.color = isCorrect ? '#4ECDC4' : '#FF6B6B';
+            
+            const imageContainer = document.createElement('div');
+            imageContainer.className = 'image-container';
+            
+            const landscapeImg = document.createElement('div');
+            landscapeImg.className = 'landscape-image';
+            
+            // Recrear la misma imagen
+            const elements = [
+                {emoji: '🏠', count: 3, positions: [[20, 20], [60, 30], [80, 25]]},
+                {emoji: '🚗', count: 4, positions: [[10, 60], [40, 70], [70, 65], [90, 75]]},
+                {emoji: '🐷', count: 4, positions: [[15, 40], [35, 45], [65, 35], [85, 50]]},
+                {emoji: '🌳', count: 5, positions: [[5, 15], [25, 10], [50, 5], [75, 8], [95, 12]]},
+                {emoji: '🐦', count: 3, positions: [[30, 20], [55, 25], [85, 18]]},
+                {emoji: '👨‍🌾', count: 2, positions: [[40, 50], [70, 55]]}
+            ];
+            
+            elements.forEach(element => {
+                for (let i = 0; i < element.count; i++) {
+                    const pos = element.positions[i];
+                    const elem = document.createElement('div');
+                    elem.className = 'landscape-element';
+                    elem.textContent = element.emoji;
+                    elem.style.left = `${pos[0]}%`;
+                    elem.style.top = `${pos[1]}%`;
+                    landscapeImg.appendChild(elem);
+                }
+            });
+            
+            imageContainer.appendChild(landscapeImg);
+            
+            const continueButton = document.createElement('button');
+            continueButton.className = 'btn';
+            continueButton.textContent = 'CONTINUAR';
+            continueButton.addEventListener('click', showLandscapeQuestion);
+            
+            gameContainer.appendChild(resultMessage);
+            gameContainer.appendChild(imageContainer);
+            gameContainer.appendChild(continueButton);
+        }
+        
+        function startBallMemory() {
+            currentGameTitle.textContent = "JOC 5: QUANTES PILOTES?";
+            gameContainer.innerHTML = '';
+            
+            const instructions = document.createElement('div');
+            instructions.className = 'game-instructions';
+            instructions.textContent = 'TROBA LA PARELLA CORRECTA: NOMBRE I QUANTITAT';
+            
+            const numbers = [1, 2, 3, 4, 5, 6, 7, 8];
+            const cards = [];
+            
+            for (let i = 0; i < numbers.length; i++) {
+                // Crear parejas: número + representación visual
+                cards.push({
+                    type: 'number',
+                    value: numbers[i],
+                    matchId: i
+                });
+                cards.push({
+                    type: 'dots',
+                    value: numbers[i],
+                    matchId: i
+                });
+            }
+            
+            shuffleArray(cards);
+            
+            const gameGrid = document.createElement('div');
+            gameGrid.className = 'game-grid';
+            
+            cards.forEach((cardData, index) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.dataset.type = cardData.type;
+                card.dataset.value = cardData.value;
+                card.dataset.matchId = cardData.matchId;
+                card.dataset.index = index;
+                
+                const cardBack = document.createElement('div');
+                cardBack.className = 'card-back';
+                cardBack.textContent = '?';
+                
+                const cardContent = document.createElement('div');
+                cardContent.className = 'card-content';
+                
+                if (cardData.type === 'number') {
+                    cardContent.textContent = cardData.value;
+                    cardContent.style.fontSize = '4rem';
+                    cardContent.style.fontWeight = 'bold';
+                } else {
+                    // Crear representación visual con bolitas organizadas
+                    const dotsContainer = document.createElement('div');
+                    dotsContainer.className = 'dots-container';
+                    
+                    const num = cardData.value;
+                    
+                    if (num === 1) {
+                        dotsContainer.appendChild(createDotRow(1, true));
+                    } else if (num === 2) {
+                        dotsContainer.appendChild(createDotRow(1));
+                        dotsContainer.appendChild(createDotRow(1));
+                    } else if (num === 3) {
+                        dotsContainer.appendChild(createDotRow(1));
+                        dotsContainer.appendChild(createDotRow(1, true));
+                        dotsContainer.appendChild(createDotRow(1));
+                    } else if (num === 4) {
+                        dotsContainer.appendChild(createDotRow(2));
+                        dotsContainer.appendChild(createDotRow(2));
+                    } else if (num === 5) {
+                        dotsContainer.appendChild(createDotRow(2));
+                        dotsContainer.appendChild(createDotRow(1, true));
+                        dotsContainer.appendChild(createDotRow(2));
+                    } else if (num === 6) {
+                        dotsContainer.appendChild(createDotRow(3));
+                        dotsContainer.appendChild(createDotRow(3));
+                    } else if (num === 7) {
+                        dotsContainer.appendChild(createDotRow(3));
+                        dotsContainer.appendChild(createDotRow(1, true));
+                        dotsContainer.appendChild(createDotRow(3));
+                    } else if (num === 8) {
+                        dotsContainer.appendChild(createDotRow(4));
+                        dotsContainer.appendChild(createDotRow(4));
+                    }
+                    
+                    cardContent.appendChild(dotsContainer);
+                }
+                
+                card.appendChild(cardBack);
+                card.appendChild(cardContent);
+                
+                card.addEventListener('click', () => flipCard(card));
+                gameGrid.appendChild(card);
+            });
+            
+            gameContainer.appendChild(instructions);
+            gameContainer.appendChild(gameGrid);
+            gameActive = true;
+            canFlip = true;
+            flippedCards = [];
+        }
+        
+        function startVowelMemory() {
+            currentGameTitle.textContent = "JOC 6: MEMORY VOCALS";
+            gameContainer.innerHTML = '';
+            
+            const vowels = [
+                {letter: 'A', image: '🌳'},  // Arbre
+                {letter: 'E', image: '🐘'},  // Elefant
+                {letter: 'I', image: '🏝️'}, // Illa
+                {letter: 'O', image: '🐻'},  // Os
+                {letter: 'U', image: '👁️'}  // Ull
+            ];
+            
+            const cards = [];
+            
+            vowels.forEach((vowel, index) => {
+                cards.push({
+                    type: 'letter',
+                    value: vowel.letter,
+                    matchId: index
+                });
+                cards.push({
+                    type: 'image',
+                    value: vowel.image,
+                    matchId: index
+                });
+            });
+            
+            shuffleArray(cards);
+            
+            const gameGrid = document.createElement('div');
+            gameGrid.className = 'game-grid';
+            gameGrid.style.gridTemplateColumns = 'repeat(5, 1fr)';
+            
+            cards.forEach((cardData, index) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.dataset.type = cardData.type;
+                card.dataset.value = cardData.value;
+                card.dataset.matchId = cardData.matchId;
+                card.dataset.index = index;
+                
+                const cardBack = document.createElement('div');
+                cardBack.className = 'card-back';
+                cardBack.textContent = '?';
+                
+                const cardContent = document.createElement('div');
+                cardContent.className = 'card-content';
+                cardContent.textContent = cardData.value;
+                cardContent.style.fontSize = cardData.type === 'letter' ? '4rem' : '3rem';
+                
+                card.appendChild(cardBack);
+                card.appendChild(cardContent);
+                
+                card.addEventListener('click', () => flipCard(card));
+                gameGrid.appendChild(card);
+            });
+            
+            gameContainer.appendChild(gameGrid);
+            gameActive = true;
+            canFlip = true;
+            flippedCards = [];
+        }
+        
+        function startConsonantMemory() {
+            currentGameTitle.textContent = "JOC 7: MEMORY CONSONANTS";
+            gameContainer.innerHTML = '';
+            
+            const consonants = [
+                {letter: 'B', image: '👢'},  // Bota
+                {letter: 'C', image: '🐌'},  // Caragol
+                {letter: 'D', image: '👆'},  // Dit
+                {letter: 'F', image: '🔥'},  // Foc
+                {letter: 'L', image: '🔍'},  // Lupa
+                {letter: 'G', image: '🐓'},  // Gall
+                {letter: 'N', image: '👃'},  // Nas
+                {letter: 'M', image: '🌙'}   // Lluna (extra)
+            ];
+            
+            const cards = [];
+            
+            consonants.forEach((consonant, index) => {
+                cards.push({
+                    type: 'letter',
+                    value: consonant.letter,
+                    matchId: index
+                });
+                cards.push({
+                    type: 'image',
+                    value: consonant.image,
+                    matchId: index
+                });
+            });
+            
+            shuffleArray(cards);
+            
+            const gameGrid = document.createElement('div');
+            gameGrid.className = 'game-grid';
+            
+            cards.forEach((cardData, index) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.dataset.type = cardData.type;
+                card.dataset.value = cardData.value;
+                card.dataset.matchId = cardData.matchId;
+                card.dataset.index = index;
+                
+                const cardBack = document.createElement('div');
+                cardBack.className = 'card-back';
+                cardBack.textContent = '?';
+                
+                const cardContent = document.createElement('div');
+                cardContent.className = 'card-content';
+                cardContent.textContent = cardData.value;
+                cardContent.style.fontSize = cardData.type === 'letter' ? '4rem' : '3rem';
+                
+                card.appendChild(cardBack);
+                card.appendChild(cardContent);
+                
+                card.addEventListener('click', () => flipCard(card));
+                gameGrid.appendChild(card);
+            });
+            
+            gameContainer.appendChild(gameGrid);
+            gameActive = true;
+            canFlip = true;
+            flippedCards = [];
+        }
+        
+        function flipCard(card) {
+            if (!canFlip || card.classList.contains('flipped') || card.classList.contains('matched')) {
+                return;
+            }
+            
+            card.classList.add('flipped');
+            flippedCards.push(card);
+            
+            if (flippedCards.length === 2) {
+                canFlip = false;
+                checkMatch();
+            }
+        }
+        
+        function checkMatch() {
+            const card1 = flippedCards[0];
+            const card2 = flippedCards[1];
+            
+            // Verificar si forman una pareja (mismo matchId)
+            const isMatch = card1.dataset.matchId === card2.dataset.matchId;
+            
+            if (isMatch) {
+                // Match encontrado
+                setTimeout(() => {
+                    card1.classList.add('matched');
+                    card2.classList.add('matched');
+                    // Aplicar el color del jugador actual a las cartas emparejadas
+                    card1.style.backgroundColor = players[currentPlayer].color;
+                    card2.style.backgroundColor = players[currentPlayer].color;
+                    
+                    // Sumar puntos al jugador actual
+                    players[currentPlayer].score++;
+                    updateScoreDisplay();
+                    
+                    flippedCards = [];
+                    canFlip = true;
+                    
+                    // Verificar si el juego ha terminado
+                    checkGameCompletion();
+                }, 500);
+            } else {
+                // No hay match
+                setTimeout(() => {
+                    card1.classList.remove('flipped');
+                    card2.classList.remove('flipped');
+                    
+                    flippedCards = [];
+                    canFlip = true;
+                    
+                    // Cambiar turno
+                    nextPlayer();
+                }, 1000);
+            }
+        }
+        
+        function checkGameCompletion() {
+            const allCards = document.querySelectorAll('.card');
+            const matchedCards = document.querySelectorAll('.card.matched');
+            
+            if (allCards.length === matchedCards.length) {
+                // Juego completado
+                setTimeout(() => {
+                    showKahootAnimation();
+                }, 1000);
+            }
+        }
+        
+        function updateScoreDisplay() {
+            scoreDisplay.innerHTML = '';
+            
+            players.forEach((player, index) => {
+                const playerScore = document.createElement('div');
+                playerScore.className = 'player-score';
+                
+                const playerName = document.createElement('div');
+                playerName.className = 'player-name';
+                playerName.textContent = player.name;
+                playerName.style.color = player.color;
+                
+                const playerPoints = document.createElement('div');
+                playerPoints.textContent = player.score + ' PUNTS';
+                
+                playerScore.appendChild(playerName);
+                playerScore.appendChild(playerPoints);
+                scoreDisplay.appendChild(playerScore);
+            });
+        }
+        
+        function updateCurrentPlayer() {
+            currentPlayerDisplay.textContent = `LI TOCA A ${players[currentPlayer].name}`;
+            currentPlayerDisplay.style.color = players[currentPlayer].color;
+        }
+        
+        function nextPlayer() {
+            currentPlayer = (currentPlayer + 1) % players.length;
+            updateCurrentPlayer();
+        }
+        
+        function showKahootAnimation() {
+            // Ordenar jugadores por puntuación
+            const sortedPlayers = [...players].sort((a, b) => b.score - a.score);
+            
+            kahootPositions.innerHTML = '';
+            
+            sortedPlayers.forEach((player, index) => {
+                const positionDiv = document.createElement('div');
+                positionDiv.innerHTML = `
+                    <div class="kahoot-position">${index + 1}</div>
+                    <div class="kahoot-player" style="color: ${player.color}">${player.name}</div>
+                    <div class="kahoot-score">${player.score} PUNTS</div>
+                `;
+                kahootPositions.appendChild(positionDiv);
+            });
+            
+            kahootAnimation.style.display = 'flex';
+        }
+        
+        function showFinalRanking() {
+            // Actualizar ranking histórico
+            players.forEach(player => {
+                historicalRanking.push({
+                    name: player.name,
+                    score: player.score,
+                    date: new Date().toLocaleDateString('ca-ES')
+                });
+            });
+            
+            // Ordenar y mantener solo top 10
+            historicalRanking.sort((a, b) => b.score - a.score);
+            historicalRanking = historicalRanking.slice(0, 10);
+            
+            // Guardar en localStorage
+            localStorage.setItem('caragolsRanking', JSON.stringify(historicalRanking));
+            
+            // Mostrar pantalla final
+            gameScreen.classList.remove('active');
+            finalScreen.classList.add('active');
+            
+            // Crear podio
+            const sortedPlayers = [...players].sort((a, b) => b.score - a.score);
+            finalPodium.innerHTML = '';
+            
+            const podium = document.createElement('div');
+            podium.className = 'podium';
+            
+            // Mostrar los 3 primeros en el podio
+            for (let i = 0; i < Math.min(3, sortedPlayers.length); i++) {
+                const player = sortedPlayers[i];
+                const placeDiv = document.createElement('div');
+                placeDiv.className = 'podium-place';
+                
+                const stand = document.createElement('div');
+                stand.className = `podium-stand ${i === 0 ? 'first-place' : i === 1 ? 'second-place' : 'third-place'}`;
+                stand.textContent = i + 1;
+                
+                const name = document.createElement('div');
+                name.className = 'podium-name';
+                name.textContent = player.name;
+                name.style.color = player.color;
+                
+                const score = document.createElement('div');
+                score.className = 'podium-score';
+                score.textContent = `${player.score} PUNTS`;
+                
+                placeDiv.appendChild(stand);
+                placeDiv.appendChild(name);
+                placeDiv.appendChild(score);
+                podium.appendChild(placeDiv);
+            }
+            
+            finalPodium.appendChild(podium);
+            
+            // Mostrar ranking histórico
+            rankingBody.innerHTML = '';
+            historicalRanking.forEach((entry, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${entry.name}</td>
+                    <td>${entry.score}</td>
+                `;
+                rankingBody.appendChild(row);
+            });
+        }
+        
+        // Función para mezclar arrays
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+    </script>
+</body>
+</html>
